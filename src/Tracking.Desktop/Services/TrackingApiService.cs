@@ -19,6 +19,8 @@ public sealed class TrackingApiService : IAsyncDisposable
         _adminKey = doc.RootElement.GetProperty("AdminApiKey").GetString()!;
         _http.BaseAddress = new Uri(_baseUrl); _http.DefaultRequestHeaders.Add("X-Admin-Key", _adminKey);
     }
+
+
     public async Task<IReadOnlyList<DeviceDto>> GetDevicesAsync(CancellationToken ct = default) => await _http.GetFromJsonAsync<List<DeviceDto>>("api/devices", ct) ?? [];
     public async Task StartLiveUpdatesAsync(Func<LocationDto, Task> onLocation)
     {

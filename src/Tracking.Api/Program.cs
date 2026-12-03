@@ -53,7 +53,7 @@ app.MapGet("/api/devices", async (HttpContext ctx, TrackingDbContext db, IConfig
     if (!IsAdmin(ctx, config)) return Results.Unauthorized();
     var devices = await db.Devices.AsNoTracking().Select(d => new { d.Id, d.MobileNumber, d.DeviceName, d.IsSharing, d.LastSeenUtc }).ToListAsync();
     var result = new List<DeviceDto>();
-    foreach (var d in devices) { var loc = await db.Locations.AsNoTracking().Where(x => x.DeviceId == d.Id).OrderByDescending(x => x.RecordedAtUtc).FirstOrDefaultAsync(); result.Add(new DeviceDto(d.Id,d.MobileNumber,d.DeviceName,d.IsSharing,d.LastSeenUtc,loc?.Latitude,loc?.Longitude)); }
+    foreach (var d in devices) { var loc = await db.Locations.AsNoTracking().Where(x => x.DeviceId == d.Id).OrderByDescending(x => x.RecordedAtUtc).FirstOrDefaultAsync(); result.Add(new DeviceDto(d.Id, d.MobileNumber, d.DeviceName, d.IsSharing, d.LastSeenUtc, loc?.Latitude, loc?.Longitude)); }
     return Results.Ok(result);
 });
 app.MapGet("/api/devices/{id:guid}/history", async (Guid id, DateTimeOffset? from, DateTimeOffset? to, HttpContext ctx, TrackingDbContext db, IConfiguration config) =>
@@ -62,7 +62,7 @@ app.MapGet("/api/devices/{id:guid}/history", async (Guid id, DateTimeOffset? fro
     var query = db.Locations.AsNoTracking().Where(x => x.DeviceId == id);
     if (from.HasValue) query = query.Where(x => x.RecordedAtUtc >= from.Value);
     if (to.HasValue) query = query.Where(x => x.RecordedAtUtc <= to.Value);
-    var rows = await query.OrderByDescending(x => x.RecordedAtUtc).Take(5000).Select(x => new LocationDto(x.Id,x.DeviceId,x.Latitude,x.Longitude,x.AccuracyMeters,x.RecordedAtUtc)).ToListAsync();
+    var rows = await query.OrderByDescending(x => x.RecordedAtUtc).Take(5000).Select(x => new LocationDto(x.Id, x.DeviceId, x.Latitude, x.Longitude, x.AccuracyMeters, x.RecordedAtUtc)).ToListAsync();
     return Results.Ok(rows);
 });
 app.MapHub<LocationHub>("/hubs/location");
